@@ -6,6 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	db "github.com/manenim/movie-app/internal/db/sqlc"
+	"github.com/manenim/movie-app/internal/kafka"
 	"github.com/manenim/movie-app/internal/repository"
 	"github.com/manenim/movie-app/internal/server"
 	"github.com/manenim/movie-app/internal/services"
@@ -17,11 +18,19 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// 2️⃣ Initialize Kafka producer
+	producer, err := kafka.NewProducer("127.0.0.1:9092")
+	if err != nil {
+		log.Fatal("Kafka producer error:", err)
+	}
+	defer producer.Close() // Ensure producer is closed gracefully on exit
+
+
 	q := db.New(conn)
 
 	// ✅ Register everything
 	repos := repository.NewRepositories(q)
-	services := services.NewServices(repos)
+	services := services.NewServices(repos, producer)
 
 	// ---- FOR GIN SERVER --------
 
