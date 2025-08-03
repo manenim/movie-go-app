@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package review;
+option go_package = "github.com/manenim/movie-app/pb";
+
+
+// 🎬 Review entity
+message Review {
+  string id = 1;
+  string movie_id = 2;
+  string reviewer = 3;
+  int32 rating = 4;
+  string comment = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}
+
+// 📌 Create Review
+message CreateReviewRequest {
+  string movie_id = 1;
+  string reviewer = 2;
+  int32 rating = 3;
+  string comment = 4;
+}
+
+message CreateReviewResponse {
+  Review review = 1;
+}
+
+// 📌 List All Reviews
+message ListAllReviewsRequest {}
+
+message ListAllReviewsResponse {
+  repeated Review reviews = 1;
+}
+
+// 📌 Review Service
+service ReviewService {
+  rpc CreateReview(CreateReviewRequest) returns (Review);
+  rpc ListAllReviews(ListAllReviewsRequest) returns (ListAllReviewsResponse);
+}
